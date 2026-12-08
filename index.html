@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09090b">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>首页</title>
+<style>
+:root {
+  color-scheme: dark;
+  background: #09090b;
+  color: #f3f3f7;
+  font-family: "Geist", "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-rows: minmax(16rem, 1fr) auto minmax(3rem, .55fr);
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  padding-inline: 1rem;
+}
+.light {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(ellipse 54% 37% at 50% 34%, #131221 0%, #0d0d14 53%, transparent 100%);
+}
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: max(0rem, calc((100svh - 44rem) * .28)) 0 auto;
+  height: clamp(21rem, 60svh, 40rem);
+  width: 100%;
+  pointer-events: none;
+}
+.intro {
+  grid-row: 2;
+  justify-self: center;
+  text-align: center;
+}
+h1 {
+  position: relative;
+  margin: 0;
+  color: #ded9f1;
+  font-family: "Geist", Arial, sans-serif;
+  font-size: clamp(3.55rem, 9.2vw, 9.25rem);
+  line-height: 1.24;
+  font-weight: 800;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+.glass-art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; user-select: none; }
+.glass-ready > .title-copy { color: transparent; }
+.open {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .78rem;
+  margin-top: clamp(1.5rem, 3.6svh, 2.15rem);
+  min-height: 3.6rem;
+  min-width: 8.22rem;
+  padding: .696rem 1.5rem;
+  border: 1px solid #9690ad90;
+  border-top-color: #c3b9dbb3;
+  border-radius: .864rem;
+  background: linear-gradient(168deg, #eeebff22, #dcd3f40c 54%, #8a77bd1d);
+  color: #f3efff;
+  font-size: 1.2rem;
+  font-weight: 670;
+  letter-spacing: .025em;
+  text-decoration: none;
+  box-shadow: 0 5px 20px #0007, inset 0 1px 0 #f5efff21;
+  transition: border-color 190ms, background-color 190ms, box-shadow 190ms;
+}
+.open svg { width: .96rem; height: .96rem; color: #e9e0ff; transition: transform 190ms; }
+.open:hover { background-color: #dad2fb16; border-color: #c1bbdb; box-shadow: 0 0 24px #a494df24, inset 0 1px 0 #f5efff38; }
+.open:hover svg { transform: translateX(2px); }
+.open:focus-visible { outline: 2px solid #c1bbff; outline-offset: 5px; }
+@media (max-width: 650px) {
+  main { grid-template-rows: minmax(14rem, 1fr) auto minmax(2.5rem, .68fr); }
+  .art { top: max(.65rem, calc((100svh - 36rem) * .22)); height: clamp(17rem, 47svh, 25rem); }
+  .light { background: radial-gradient(ellipse 92% 31% at 50% 34%, #151322 0%, #0e0e15 58%, transparent 100%); }
+  h1 { font-size: clamp(2.4rem, 16vw, 4.85rem); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .open, .open svg { transition: none; }
+  .open:hover svg { transform: none; }
+}
+@media (forced-colors: active) {
+  .glass-ready > .title-copy { color: CanvasText; }
+  .glass-art { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="light" aria-hidden="true"></div>
+  <canvas class="art" aria-hidden="true"></canvas>
+  <div class="intro">
+    <h1 class="glass-title" lang="en"><span class="title-copy">PRISM</span>
+      <svg class="glass-art" aria-hidden="true" hidden>
+        <defs>
+          <text id="glass-glyphs" y="137" font-family="Geist, Arial, sans-serif" font-size="136" font-weight="800" letter-spacing="8.16"></text>
+          <clipPath id="glass-clip"><use href="#glass-glyphs"/></clipPath>
+          <linearGradient id="glass-body" x2=".24" y2="1">
+            <stop stop-color="#d7cffb" stop-opacity=".57"/>
+            <stop offset=".2" stop-color="#a697d7" stop-opacity=".27"/>
+            <stop offset=".44" stop-color="#665e80" stop-opacity=".26"/>
+            <stop offset=".61" stop-color="#a494dc" stop-opacity=".34"/>
+            <stop offset=".85" stop-color="#baa7ed" stop-opacity=".40"/>
+            <stop offset="1" stop-color="#e4dbff" stop-opacity=".63"/>
+          </linearGradient>
+          <linearGradient id="glass-rim" x2="1" y2="1">
+            <stop stop-color="#fff"/>
+            <stop offset=".27" stop-color="#a79bcf" stop-opacity=".67"/>
+            <stop offset=".49" stop-color="#f0ebff" stop-opacity=".91"/>
+            <stop offset=".76" stop-color="#9f8fce" stop-opacity=".65"/>
+            <stop offset="1" stop-color="#f2ebff"/>
+          </linearGradient>
+          <linearGradient id="glass-ray" x2="0" y2="1">
+            <stop stop-color="#e7e0ff" stop-opacity="0"/>
+            <stop offset=".57" stop-color="#ded7ff" stop-opacity=".29"/>
+            <stop offset=".66" stop-color="#f1edff" stop-opacity=".09"/>
+            <stop offset="1" stop-color="#9685d6" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="drop-body" cx=".35" cy=".2" r=".72">
+            <stop stop-color="#fff" stop-opacity=".9"/>
+            <stop offset=".33" stop-color="#ddd5ff" stop-opacity=".27"/>
+            <stop offset=".75" stop-color="#211634" stop-opacity=".35"/>
+            <stop offset="1" stop-color="#cab7ff" stop-opacity=".69"/>
+          </radialGradient>
+        </defs>
+        <use href="#glass-glyphs" transform="translate(1.9 3.1)" fill="#0c0a16" fill-opacity=".36" stroke="#6c5b99" stroke-opacity=".64" stroke-width="1.8"/>
+        <use href="#glass-glyphs" fill="url(#glass-body)" stroke="url(#glass-rim)" stroke-width="1.25" stroke-linejoin="round"/>
+        <g clip-path="url(#glass-clip)">
+          <use href="#glass-glyphs" transform="translate(-2.2 -2.4)" fill="none" stroke="#f5f1ff" stroke-opacity=".3" stroke-width="1.35"/>
+          <use href="#glass-glyphs" transform="translate(1.5 2.1)" fill="none" stroke="#0c0718" stroke-opacity=".55" stroke-width="1.55"/>
+          <path d="M-22 58 Q104 104 238 67 T492 40 V78 Q380 76 243 107 T-22 96Z" fill="url(#glass-ray)"/>
+          <path d="M-20 89 Q107 117 238 86 T493 63" fill="none" stroke="#eeebff" stroke-opacity=".29" stroke-width=".85"/>
+          <g fill="url(#drop-body)" stroke="#ebddff" stroke-opacity=".61" stroke-width=".55">
+            <ellipse cx="22" cy="63" rx="3" ry="4.2" transform="rotate(18 22 63)"/>
+            <ellipse cx="122" cy="109" rx="2.4" ry="3.6" transform="rotate(-14 122 109)"/>
+            <ellipse cx="218" cy="58" rx="3.2" ry="4.6" transform="rotate(22 218 58)"/>
+            <circle cx="289" cy="128" r="2.2"/>
+            <ellipse cx="366" cy="68" rx="2.7" ry="3.8" transform="rotate(24 366 68)"/>
+          </g>
+        </g>
+      </svg>
+    </h1>
+    <a class="open" id="openTool" href="./tools/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4.5 2.8a.8.8 0 0 0-1.2.7v9a.8.8 0 0 0 1.2.7l7.2-4.5a.8.8 0 0 0 0-1.4L4.5 2.8Z" fill="currentColor"/></svg>Play</a>
+  </div>
+</main>
+<script>
+  const entry = document.getElementById('openTool');
+  if (location.protocol === 'file:') entry.href = './tools/index.html';
+
+  const heading = document.querySelector('.glass-title');
+  const titleCopy = heading.querySelector('.title-copy').textContent.trim();
+  const glass = heading.querySelector('.glass-art');
+  const glyphs = document.getElementById('glass-glyphs');
+  document.title = titleCopy;
+  glyphs.textContent = titleCopy;
+
+  function fitGlass() {
+    const { x, y, width, height } = glyphs.getBBox();
+    if (!width || !height) return;
+    const padding = 7;
+    glass.setAttribute('viewBox', [x - padding, y - padding, width + 2 * padding, height + 2 * padding].join(' '));
+    heading.classList.add('glass-ready');
+  }
+
+  glass.removeAttribute('hidden');
+  fitGlass();
+  document.fonts.ready.then(fitGlass);
+
+  // Keep the approved silhouette at rest and give each point its own depth.
+  const artwork = document.querySelector('.art');
+  const ctx = artwork.getContext('2d');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const compact = matchMedia('(max-width: 650px), (pointer: coarse)');
+  const backdrop = document.createElement('canvas');
+  const backdropContext = backdrop.getContext('2d');
+  const cameraDistance = 790;
+  let planes = [];
+  let scale = 1, originX = 0, originY = 0;
+  let frame = 0, lastDraw = null, elapsed = 0;
+
+  function planePoint(u, edge, depth) {
+    const turn = -.57 + depth * 1.05;
+    const spread = 340 - 25 * depth;
+    const along = u * spread;
+    const across = edge * (52 - 12 * depth);
+    const bend = Math.sin(u * 2.65 + .44) * (22 + depth * 12);
+    const x = along * Math.cos(turn) - across * Math.sin(turn);
+    const y = along * Math.sin(turn) + across * Math.cos(turn) + bend;
+    const perspective = 1 + u * .14;
+    const z = (depth - .5) * 224 + 85 * u + edge * 21;
+    const restScale = (cameraDistance - z) / cameraDistance;
+    return [
+      (x * perspective + (depth - .5) * 135) * restScale,
+      (y * perspective * .86 - (depth - .5) * 124) * restScale,
+      z
+    ];
+  }
+
+  function createPlanes() {
+    const total = 39;
+    const segments = compact.matches ? 24 : 40;
+    return Array.from({ length: total }, (_, index) => {
+      const depth = index / (total - 1);
+      const points = [];
+      for (let step = 0; step <= segments; step++) {
+        points.push(...planePoint(-1 + step * 2 / segments, -1, depth));
+      }
+      for (let step = segments; step >= 0; step--) {
+        points.push(...planePoint(-1 + step * 2 / segments, 1, depth));
+      }
+      const bright = Math.sin(depth * Math.PI);
+      const stroke = ctx.createLinearGradient(147, 300, 866, 170);
+      stroke.addColorStop(0, '#5269d000');
+      stroke.addColorStop(.19, 'rgba(104,125,250,' + (.09 + bright * .26) + ')');
+      stroke.addColorStop(.51, 'rgba(212,203,255,' + (.15 + bright * .47) + ')');
+      stroke.addColorStop(.74, 'rgba(169,145,249,' + (.11 + bright * .29) + ')');
+      stroke.addColorStop(1, '#8e75e800');
+      return { points, depth, stroke, width: index % 9 === 0 ? 1.25 : .66 };
+    });
+  }
+
+  function glow(x, y, width, height, color) {
+    backdropContext.save();
+    backdropContext.translate(x, y);
+    backdropContext.scale(width, height);
+    const halo = backdropContext.createRadialGradient(0, 0, 0, 0, 0, 1);
+    halo.addColorStop(0, color);
+    halo.addColorStop(1, 'transparent');
+    backdropContext.fillStyle = halo;
+    backdropContext.fillRect(-1, -1, 2, 2);
+    backdropContext.restore();
+  }
+
+  function resize() {
+    const { width, height } = artwork.getBoundingClientRect();
+    const ratio = Math.min(devicePixelRatio || 1, compact.matches ? 1.5 : 2);
+    const zoom = Math.min(width / (width < 651 ? 740 : 1100), height / 490);
+    scale = ratio * zoom;
+    originX = (width - zoom * 1000) * ratio / 2;
+    originY = (height - zoom * 490) * ratio / 2;
+    artwork.width = backdrop.width = Math.round(width * ratio);
+    artwork.height = backdrop.height = Math.round(height * ratio);
+    ctx.setTransform(scale, 0, 0, scale, originX, originY);
+    backdropContext.setTransform(scale, 0, 0, scale, originX, originY);
+    planes = createPlanes();
+    glow(491, 247, 420, 180, '#5854d128');
+    glow(507, 254, 210, 93, '#a49cff18');
+    draw(reducedMotion.matches ? 0 : elapsed);
+  }
+
+  function draw(seconds) {
+    const yaw = .26 * Math.sin(seconds * .51);
+    const pitch = .17 * Math.sin(seconds * .64);
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const cx = Math.cos(pitch), sx = Math.sin(pitch);
+
+    ctx.resetTransform();
+    ctx.clearRect(0, 0, artwork.width, artwork.height);
+    ctx.drawImage(backdrop, 0, 0);
+    ctx.setTransform(scale, 0, 0, scale, originX, originY);
+    for (const { points, depth, stroke, width } of planes) {
+      ctx.beginPath();
+      for (let i = 0; i < points.length; i += 3) {
+        const x = points[i], y = points[i + 1], z = points[i + 2];
+        const rotatedX = x * cy + z * sy;
+        const yawZ = z * cy - x * sy;
+        const rotatedY = y * cx - yawZ * sx;
+        const rotatedZ = yawZ * cx + y * sx;
+        const perspective = cameraDistance / (cameraDistance - rotatedZ);
+        ctx.lineTo(500 + rotatedX * perspective, 245 + rotatedY * perspective);
+      }
+      ctx.closePath();
+      ctx.globalAlpha = .935 + .065 * Math.sin(seconds * .66 + depth * 2.4);
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = width;
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function tick(now) {
+    const interval = compact.matches ? 1000 / 30 : 1000 / 60;
+    if (lastDraw === null) lastDraw = now;
+    if (now - lastDraw >= interval - 1) {
+      elapsed += Math.min(now - lastDraw, 100) / 1000;
+      lastDraw = now;
+      draw(elapsed);
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  function syncAnimation() {
+    cancelAnimationFrame(frame);
+    lastDraw = null;
+    if (reducedMotion.matches) {
+      elapsed = 0;
+      draw(0);
+    } else if (!document.hidden) {
+      frame = requestAnimationFrame(tick);
+    }
+  }
+
+  if (ctx && backdropContext) {
+    resize();
+    new ResizeObserver(resize).observe(artwork);
+    compact.addEventListener('change', resize);
+    reducedMotion.addEventListener('change', syncAnimation);
+    document.addEventListener('visibilitychange', syncAnimation);
+    syncAnimation();
+  }
+</script>
+</body>
+</html>

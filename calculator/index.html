@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>鞋子利润计算器</title>
+<style>
+:root {
+  color-scheme: dark;
+  --ink: #f4f1fa;
+  --muted: #b1adbf;
+  --line: #35313e;
+  --paper: #0c0c10;
+  --surface: #141319;
+  --field: #101016;
+  --field-line: #484451;
+  --accent: #ddd1fa;
+  --focus: #c9b5fb;
+  --profit: #c4efe2;
+  --loss: #ffb2b8;
+  --radius: .85rem;
+  --control-radius: .55rem;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 50rem 29rem at 48% 0, #191524, transparent 95%), var(--paper);
+  color: var(--ink);
+  font: .9375rem/1.58 "Geist", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+}
+h1, h2, h3, p { margin: 0; }
+button, input, select { font: inherit; color: inherit; touch-action: manipulation; }
+button, summary { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+:where(a, button, input, select, summary):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
+}
+[hidden] { display: none !important; }
+main { width: min(72rem, 94%); margin: 0 auto 3rem; }
+header { display: flex; align-items: center; gap: 1rem; padding: 2rem 0 1.4rem; }
+.logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  border: 1px solid #5c4e75;
+  border-radius: var(--radius);
+  background: linear-gradient(145deg, #332940, #181521 76%);
+  color: var(--accent);
+}
+.logo svg { stroke: currentColor; }
+.logo svg path:first-child { fill: #d6c4fa24; }
+h1 { font-size: clamp(1.45rem, 3.25vw, 2.25rem); font-weight: 760; letter-spacing: -.045em; line-height: 1.19; }
+header p, .muted, .hint, .key, .blank { color: var(--muted); }
+header p { font-size: .8125rem; margin-top: .3rem; }
+.home-link { margin-left: auto; white-space: nowrap; color: var(--accent); font-size: .875rem; text-underline-offset: .25rem; }
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(29rem, 100%);
+  gap: .24rem;
+  padding: .25rem;
+  margin-bottom: 1.35rem;
+  border: 1px solid #373141;
+  border-radius: var(--radius);
+  background: #14121bcc;
+}
+.tabs button, .quick button, .plain, .primary, .file-btn, .small {
+  border: 1px solid #484153;
+  border-radius: var(--control-radius);
+  background: #201c28;
+  color: var(--ink);
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 120ms ease;
+}
+.tabs button { min-height: 2.8rem; background: transparent; color: var(--muted); border-color: transparent; padding: .4rem .3rem; font-weight: 700; white-space: nowrap; }
+.tabs button[aria-pressed="true"], .quick button[aria-pressed="true"] {
+  color: #f6f0ff;
+  background: #382e48;
+  border-color: #76648f;
+  box-shadow: inset 0 1px 0 #fff2, 0 2px 8px #0005;
+}
+@media (hover: hover) {
+  .tabs button:hover, .quick button:hover, .plain:hover, .file-btn:hover, .small:hover { background: #302839; border-color: #796a8b; color: #fff; }
+  .tabs button[aria-pressed="true"]:hover, .quick button[aria-pressed="true"]:hover { background: #403452; }
+  .primary:hover { background: #ede3ff; }
+}
+button:active:not(:disabled) { transform: translateY(1px); }
+main > section:not([hidden]) { animation: show-section 160ms ease-out; }
+@keyframes show-section {
+  from { opacity: .65; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+.columns { display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(19.375rem, 1fr); gap: 1.15rem; align-items: start; }
+.stack { display: grid; gap: .95rem; }
+.card, .hero, .metric {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: inset 0 1px 0 #ffffff08, 0 5px 17px #0003;
+}
+.card { padding: 1.35rem 1.45rem; background: linear-gradient(145deg, #211c2b91, transparent 50%), var(--surface); }
+.section-head, .record-head, .inline, .actions { display: flex; align-items: center; gap: .625rem; }
+.section-head, .record-head { justify-content: space-between; }
+.section-head { margin-bottom: .875rem; }
+h2 { font-size: 1.25rem; line-height: 1.38; }
+h3 { font-size: 1rem; margin-bottom: .75rem; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 1.15rem; }
+.wide { grid-column: 1/-1; }
+label.field { display: block; min-width: 0; }
+.field b { display: block; font-size: .9rem; font-weight: 650; margin-bottom: .32rem; }
+.box { position: relative; display: flex; align-items: center; }
+.box input, .box select, .select {
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: .42rem .66rem;
+  border: 1px solid var(--field-line);
+  border-radius: var(--control-radius);
+  background-color: var(--field);
+}
+.box :is(input, select):hover, .select:hover { border-color: #776a89; }
+.box input[type="number"] { font-family: Arial, "Microsoft YaHei", sans-serif; font-variant-numeric: tabular-nums; font-weight: 600; }
+.box input::-webkit-inner-spin-button { appearance: none; }
+.box input::placeholder { color: #a29bab; opacity: 1; }
+.box .unit { position: absolute; right: .7rem; pointer-events: none; color: var(--muted); font-size: .8rem; }
+.box:has(.unit) input { padding-right: 2.7rem; }
+.hint { display: block; font-size: .8125rem; line-height: 1.5; margin-top: .32rem; }
+.line { height: 1px; background: var(--line); margin: 1.15rem 0; }
+.subselect { font-size: .8125rem; max-width: 10.75rem; min-height: 2.3rem; }
+.quick { display: flex; flex-wrap: wrap; gap: .36rem; margin-top: .5rem; }
+.quick button, .plain, .primary, .file-btn, .small { min-height: 2.35rem; padding: .32rem .7rem; }
+.quick button, .small { font-size: .8125rem; }
+.primary { background: #dcccfa; color: #241932; border-color: #ece2ff; font-weight: 750; }
+.result { position: sticky; top: .875rem; }
+.hero {
+  background: radial-gradient(ellipse at 97% 0, #66528050, transparent 70%), linear-gradient(142deg, #221b30, #16141c 85%);
+  border-color: #594a6c;
+  padding: 1.35rem 1.5rem;
+}
+.hero .eyebrow { color: #e7dff4; font-weight: 650; }
+.amount {
+  display: block;
+  margin: .4rem 0;
+  font: 750 clamp(2.25rem, 4.5vw, 3.6rem)/1.17 Arial, "Microsoft YaHei", sans-serif;
+  color: var(--profit);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.048em;
+  overflow-wrap: anywhere;
+}
+.hero .ratio { color: #d3c7e7; font-size: .9rem; }
+.hero.loss { background: linear-gradient(136deg, #38222e, #1c141e 83%); border-color: #845364; }
+.hero.loss .amount, .hero.loss .ratio, .negative, .bad { color: var(--loss); }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-top: .7rem; }
+.metric { padding: .75rem; background: #1a1721; }
+.metric span { font-size: .8125rem; color: var(--muted); }
+.metric strong { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.detail { margin-top: .875rem; }
+.detail h3 { margin-bottom: .4rem; }
+.moneyrow { display: flex; justify-content: space-between; gap: .75rem; align-items: baseline; border-bottom: 1px solid var(--line); padding: .38rem 0; }
+.moneyrow:last-child { border: 0; }
+.moneyrow strong { font-variant-numeric: tabular-nums; text-align: right; overflow-wrap: anywhere; }
+.moneyrow small, .badge { font-size: .75rem; background: #3b2c26; color: #ffdfa8; padding: .14rem .38rem; border-radius: .3rem; margin-left: .33rem; }
+.note, .message { border-radius: var(--control-radius); padding: .6rem .75rem; background: #22202c; color: #e0d7ee; font-size: .875rem; }
+.message:empty { display: none; }
+.warn { background: #362820; color: #ffdfa8; }
+.error, input[aria-invalid="true"] { border-color: #d28493; }
+.check { display: flex; align-items: center; min-height: 2.3rem; gap: .5rem; font-size: .875rem; margin: .65rem 0 .4rem; }
+.check input { accent-color: #c6acec; width: 1rem; height: 1rem; }
+.actions { flex-wrap: wrap; margin-top: .9rem; }
+.formpart + .formpart { margin-top: .875rem; }
+summary { font-weight: 650; }
+details > summary { margin: -.125rem 0; }
+details[open] > summary { margin-bottom: .75rem; }
+.recordlist { display: grid; gap: .7rem; margin-top: .9rem; }
+.record { border: 1px solid var(--line); border-radius: var(--control-radius); padding: .75rem .875rem; background: #17151e; }
+.record-head { flex-wrap: wrap; }
+.record-head b, .record-head strong, .moneyrow span { overflow-wrap: anywhere; }
+.record-head strong { margin-left: auto; }
+.filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.empty { padding: 1.5rem 0; color: var(--muted); text-align: center; }
+.key { font-size: .8125rem; margin: .75rem .06rem; }
+.blank { font-size: .875rem; }
+@media (max-width: 840px) {
+  .columns { grid-template-columns: 1fr .86fr; gap: .75rem; }
+  .card { padding: 1rem; }
+  .grid { gap: .7rem; }
+  .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 690px) {
+  header { gap: .65rem; padding: 1.2rem 0 .9rem; }
+  .logo { width: 2.65rem; height: 2.65rem; }
+  .logo svg { width: 1.9rem; height: 1.9rem; }
+  header p { font-size: .75rem; }
+  .home-link { font-size: .8rem; }
+  .tabs { margin-bottom: .85rem; }
+  .columns { grid-template-columns: 1fr; }
+  .result { position: static; }
+  .card, .hero { padding: 1rem; }
+  .section-head { flex-wrap: wrap; }
+  .grid { gap: .82rem .68rem; }
+  .quick button, .plain, .primary, .file-btn, .small { min-height: 2.75rem; }
+}
+@media (max-width: 390px) {
+  h1 { font-size: 1.3rem; }
+  .grid, .filters { grid-template-columns: 1fr; }
+  .wide { grid-column: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  button:active:not(:disabled) { transform: none; }
+}
+</style>
+</head><body>
+<main>
+<header><div class="logo" aria-hidden="true"><svg width="37" height="37" viewBox="0 0 40 40" fill="none" stroke="#254c3b" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m5 14 6 3q5 1 8-6l4 3 2 6 8 3q4 1 3 5H5q-2-4 0-14Z" fill="#faf9e9"/><path d="M5 24q9 3 19 2h11M20 17l4-2m-2 6 4-2M7 30h27"/></svg></div><div><h1>鞋子利润计算器</h1><p>输入和记录仅保存在当前浏览器</p></div><a class="home-link" href="../index.html">网站首页</a></header>
+<nav class="tabs" aria-label="计算器功能"><button data-tab="price" aria-pressed="true">上新测算</button><button data-tab="review" aria-pressed="false">实际复盘</button><button data-tab="ledger" aria-pressed="false">记录汇总</button></nav>
+<div id="storageNotice" class="message warn" role="status"></div>
+<section id="price"><div class="columns"><div class="card">
+<div class="section-head"><h2>一双鞋能赚多少</h2><select class="select subselect" id="sample" aria-label="载入上新测算示例"><option value="">载入虚构示例…</option><option value="canvas">虚构帆布鞋 · 80 元</option><option value="runner">虚构跑鞋 · 120 元</option></select></div>
+<div id="priceBase" class="grid"></div><div class="line"></div><h3>费用与目标</h3><div id="priceFees" class="grid"></div>
+</div><aside id="priceResult" class="result" aria-label="上新测算结果"></aside></div></section>
+<section id="review" hidden><div class="columns"><div class="stack">
+<div class="card"><div class="section-head"><h2>这批鞋到底赚多少</h2></div><p class="note">每条记录只填一个店铺、款号、渠道和期间。订单、售后、账单和投流都对齐这批鞋。</p><div class="line"></div><div id="scopeFields" class="grid"></div></div>
+<div class="card"><h3>销售与售后</h3><div id="salesFields" class="grid"></div></div>
+<div class="card"><h3>进货、履约与报损</h3><div id="costFields" class="grid"></div></div>
+<div class="card"><h3>平台费与达人佣金</h3><div id="billFields"></div></div>
+<div class="card"><h3>公司投流与额外费用</h3><div id="adFields" class="grid"></div>
+<label class="check"><input type="checkbox" id="adInclusive">千川总消耗中已含达人佣金</label><div id="embeddedFields" hidden></div>
+</div>
+</div><aside class="result stack"><div id="reviewResult"></div><div class="card"><h3 id="saveHeading">保存这笔复盘</h3><p class="hint">保存在当前浏览器。换电脑时，在「记录汇总」备份，再到新电脑打开本网址导入。</p><div class="actions"><button class="primary" id="saveRecord">保存记录</button><button class="plain" id="newRecord">新建空白记录</button></div><p id="reviewStatus" class="message" role="status"></p></div></aside></div></section>
+<section id="ledger" hidden><div class="stack"><div class="card"><div class="section-head"><h2>记录汇总</h2><div class="inline"><button class="small" id="backup">备份记录</button><button class="small" id="restore">导入备份</button><input type="file" id="backupFile" accept=".json,application/json" hidden></div></div><div class="filters" id="filters"></div><p id="ledgerStatus" class="message" role="status"></p></div>
+<div class="columns"><div class="card"><div class="section-head"><h2>符合条件的记录</h2><span id="recordCount" class="muted"></span></div><div id="records" class="recordlist"></div></div><aside id="ledgerResult" class="result"></aside></div></div></section>
+<datalist id="shops"></datalist><datalist id="skus"></datalist><datalist id="channels"></datalist>
+</main><script>
+'use strict';
+const $ = id => document.getElementById(id);
+const escapeHtml = value => String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Field definitions are also used to validate imported records.
+const specs = {};
+function field(parent,id,label,help,kind='money',unit='元',initial='',list=''){
+  specs[id]={label,kind,initial};
+  const wrap=document.createElement('label');wrap.className='field';wrap.htmlFor=id;
+  const title=document.createElement('b');title.textContent=label;
+  const box=document.createElement('span');box.className='box';
+  const input=document.createElement('input');input.id=id;
+  input.type=kind==='date'?'date':kind==='text'?'text':'number';
+  input.value=initial;input.autocomplete='off';
+  if(input.type==='number'){input.min='0';input.step=kind==='qty'?'1':'0.01';input.placeholder='请填写';input.inputMode=kind==='qty'?'numeric':'decimal'}
+  if(kind==='rate')input.max='100';
+  if(kind==='text')input.maxLength=100;
+  if(list)input.setAttribute('list',list);
+  box.append(input);
+  if(unit){const u=document.createElement('span');u.className='unit';u.textContent=unit;box.append(u)}
+  const tip=document.createElement('span');tip.className='hint';tip.id=id+'Help';tip.textContent=help;input.setAttribute('aria-describedby',tip.id);
+  wrap.append(title,box,tip);$(parent).append(wrap);return wrap;
+}
+function quickRates(parent,id){
+  const quick=document.createElement('div');quick.className='quick';
+  for(const n of [0,25,30]){const b=document.createElement('button');b.type='button';b.textContent=n+'%';b.setAttribute('aria-label','佣金率 '+n+'%');b.dataset.rate=n;b.onclick=()=>{$(id).value=n;$(id).dispatchEvent(new Event('input',{bubbles:true}))};quick.append(b)}
+  parent.after(quick);const group=document.createElement('div');parent.before(group);group.append(parent,quick);
+}
+field('priceBase','pricePaid','顾客实付单价','填每双用券后实付价。看促销试算或订单实付明细。','money','元');
+field('priceBase','priceBuy','进货成本 / 双','填采购一双鞋的价格。看供应商报价或采购单。','money','元');
+field('priceBase','priceShip','履约成本 / 双','将快递、包装、人工、场地分摊到每双后相加。看快递账单和仓库成本表。','money','元');
+field('priceBase','priceAd','公司广告费 / 双','公司投流预算 ÷ 预计成交双数。达人自投、公司没花钱就填 0。','money','元','0');
+field('priceFees','pricePlatform','平台费率','看抖店结算账单或类目费率。默认按实付价的 5% 估算。','rate','%','5');
+quickRates(field('priceFees','priceCommission','达人佣金率','看达人合作约定或推广计划。自营且无佣金时选 0%。','rate','%','25'),'priceCommission');
+field('priceFees','priceTarget','目标利润 / 双','填你希望每双赚的钱，由你设定。填 0 可查看保本目标。','money','元','0');
+field('scopeFields','shop','店铺','填抖店后台显示的店铺名称。','text','','','shops');
+field('scopeFields','sku','款号','填商品商家编码或采购单款号。','text','','','skus');
+field('scopeFields','channel','渠道','按订单来源或达人名称填写，如达人直播、其他达人短视频、自营。','text','','','channels');
+field('scopeFields','start','统计开始日','填订单或经营报表筛选的首日。','date','');
+field('scopeFields','end','统计结束日','填同一报表的末日。复盘一天时，两处选同一天。','date','');
+field('salesFields','paid','支付金额','填这批订单退款前的顾客实付总额。看订单明细，勿填已经扣费的净结算到账额。');
+field('salesFields','refund','退款金额','合计售后明细中已成功退给买家的金额，包括仅退部分款的订单。无退款填 0。');
+field('salesFields','kept','最终留存双数','数买家最终留下的鞋。部分退款但未退鞋的，仍计入这里。','qty','双');
+field('salesFields','unshipped','未发货退款双数','按订单及售后明细数鞋，未发货即退款的填这里。确认没有填 0，未知留空。','qty','双');
+field('salesFields','returned','发货后退货双数','按售后与退件入库明细数实际退回的鞋。确认没有填 0，未知留空。','qty','双');
+field('costFields','buy','进货成本 / 双','取本款采购单价，有多批价格时填留存鞋的平均进价。仅乘留存双数。');
+field('costFields','ship','留存履约成本 / 双','填每双快递、包装、人工、场地的合计分摊额，来源是物流账单和仓库成本表。');
+field('costFields','returnCost','退回处理成本 / 双','按退件费用记录填每双履约及退货的合计成本。确认无费用时填 0，退货运费只计这一次。','money','元');
+field('costFields','damage','退鞋报损总额','退回后不能二次销售的损失，按仓库报损单填总金额。可再次销售填 0。','money','元','0');
+function billField(id,label,help,rate){
+  const group=document.createElement('div');group.className='formpart';group.id=id+'Box';$('billFields').append(group);
+  field(group.id,id,'实际'+label,help);
+  const toggle=document.createElement('label');toggle.className='check';
+  toggle.innerHTML='<input type="checkbox" id="'+id+'UseRate"> 账单暂缺，允许估算'+label;group.append(toggle);
+  const area=document.createElement('div');area.id=id+'RateBox';area.hidden=true;group.append(area);
+  field(area.id,id+'Rate','估算'+label+'率','参考本款'+(id==='platform'?'类目费率或历史账单。':'达人合作协议或推广计划。')+' 按净销售额估算；补填账单后优先使用实际金额。','rate','%',rate);
+}
+billField('platform','平台费','填结算账单中这批订单实际收取的平台费合计，确认免收填 0。','5');
+billField('commission','达人佣金','填账单佣金总额，含已在千川消耗中扣的佣金。不同明细按同一笔佣金去重；无佣金填 0。','25');
+field('adFields','ad','公司投流消耗','填千川对应渠道及期间的公司消耗。达人自行投放、公司未花钱填 0。','money','元','0');
+field('adFields','extra','额外费用总额','看转账或费用凭证。私下支付的达人补贴，只填在所属渠道及期间，勿再计入佣金。','money','元','0');
+field('embeddedFields','included','消耗中已含的达人佣金','看千川消耗明细的佣金部分。虚构示例：1000 元中含 200 元佣金，纯投流为 800 元。');
+const priceIds=Object.keys(specs).filter(k=>k.startsWith('price'));
+const reviewIds=Object.keys(specs).filter(k=>!priceIds.includes(k));
+const flags=['platformUseRate','commissionUseRate','adInclusive'];
+function snapshot(ids){return Object.fromEntries(ids.map(id=>[id,$(id).validity.badInput?'输入无效':$(id).value.trim()]))}
+function reviewData(){return {...snapshot(reviewIds),...Object.fromEntries(flags.map(k=>[k,$(k).checked]))}}
+function putReview(raw){for(const k of reviewIds)$(k).value=raw[k]??specs[k].initial;for(const k of flags)$(k).checked=raw[k]===true}
+// Money is kept in integer cents and rates in hundredths of a percentage point.
+function read(raw,id,issues){
+  const {kind,label}=specs[id],value=raw[id];
+  if(value===undefined||value===''){issues.push([id,'缺少'+label]);return null}
+  const pattern=kind==='qty'?/^\d{1,12}$/:/^\d{1,12}(?:\.\d{1,2})?$/;
+  if(typeof value!=='string'||!pattern.test(value)){issues.push([id,label+'请填'+(kind==='qty'?'非负整数':'非负数，最多两位小数')]);return null}
+  const [whole,fraction='']=value.split('.');
+  const n=kind==='qty'?BigInt(whole):BigInt(whole)*100n+BigInt(fraction.padEnd(2,'0'));
+  if(kind==='rate'&&n>10000n){issues.push([id,label+'须在 0% 至 100% 之间']);return null}
+  return n;
+}
+const divRound=(n,d)=>d<0n?divRound(-n,-d):n<0n?-divRound(-n,d):(2n*n+d)/(2n*d);
+function formatted(n,places=2,trim=false){
+  const digits=(n<0n?-n:n).toString().padStart(places+1,'0');
+  const whole=(places?digits.slice(0,-places):digits).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  let fract=places?digits.slice(-places):'';if(trim)fract=fract.slice(0,2)+fract.slice(2).replace(/0+$/,'');
+  return (n<0n?'−':'')+whole+(fract?'.'+fract:'');
+}
+const yuan=n=>'¥'+formatted(n);
+const ratio=(n,d)=>d===0n?'—':formatted(divRound(n*10000n,d))+'%';
+const row=(label,value,badge='')=>'<div class="moneyrow"><span>'+label+(badge?'<small>'+badge+'</small>':'')+'</span><strong>'+value+'</strong></div>';
+const metric=(label,value)=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong></div>';
+const hero=(label,value,sub,loss=false)=>'<div class="hero'+(loss?' loss':'')+'"><p class="eyebrow">'+label+'</p><strong class="amount">'+value+'</strong><p class="ratio">'+sub+'</p></div>';
+function issuesText(issues){return '<p class="message warn">'+issues.map(i=>escapeHtml(i[1])).join('；')+'。</p>'}
+function markIssues(ids,issues){const bad=new Set(issues.map(i=>i[0]));for(const k of ids)$(k).setAttribute('aria-invalid',String(bad.has(k)&&$(k).value!==''))}
+function calcPrice(raw){
+  const issues=[];const [p,b,f,a,pr,cr,t]=['pricePaid','priceBuy','priceShip','priceAd','pricePlatform','priceCommission','priceTarget'].map(id=>read(raw,id,issues));
+  if(issues.length)return {issues};
+  const base=b+f+a, factor=10000n-pr-cr, profit=p*factor-base*10000n;
+  function required(fixed){return fixed===0n?0n:factor<=0n?null:(fixed*10000n+factor-1n)/factor}
+  return {issues,p,b,f,a,pr,cr,t,profit,factor,platform:p*pr,commission:p*cr,even:required(base),target:required(base+t)};
+}
+function renderPrice(){
+  const z=calcPrice(snapshot(priceIds));markIssues(priceIds,z.issues);
+  document.querySelectorAll('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',String($('priceCommission').value!==''&&Number($('priceCommission').value)===Number(b.dataset.rate))));
+  if(['pricePaid','priceBuy','priceShip'].every(id=>!$(id).value)){ $('priceResult').innerHTML=hero('单双预估利润','—','填写价格和成本后显示结果')+'<div class="card detail"><p class="blank">第一次使用？可在「载入虚构示例」中选一款鞋，再调整售价看看利润怎样变化。</p></div>';return }
+  if(z.issues.length){$('priceResult').innerHTML=hero('单双预估利润','—','待补全输入')+issuesText(z.issues);return}
+  const required=n=>n===null?'无法达到':yuan(n);
+  $('priceResult').innerHTML=hero('单双预估利润',yuan(divRound(z.profit,10000n)),'利润率　'+ratio(z.profit,z.p*10000n),z.profit<0n)
+   +'<div class="pair">'+metric('保本实付价',required(z.even))+metric('达到目标的实付价',required(z.target))+'</div>'
+   +(z.factor<=0n?'<p class="message warn">费率合计已达或超过 100%，提高售价无法覆盖正的固定成本或利润目标。</p>':'')
+   +'<div class="card detail"><h3>单双收支明细</h3>'+row('顾客实付',yuan(z.p))+row('进货成本',yuan(z.b))+row('履约成本',yuan(z.f))+row('平台费','¥'+formatted(z.platform,6,true),'预估')+row('达人佣金','¥'+formatted(z.commission,6,true),'预估')+row('公司广告费',yuan(z.a))+'<p class="hint">平台费和佣金都按实付价计算，保留小数参与运算，利润最后四舍五入到分。两项所需售价均向上取整到分。</p></div>';
+}
+function calcReview(raw){
+  const issues=[], z={issues,estimated:{}};
+  for(const k of ['paid','refund','kept','unshipped','returned','buy','ship','returnCost','damage','ad','extra'])z[k]=read(raw,k,issues);
+  z.net=z.paid===null||z.refund===null?null:z.paid-z.refund;
+  z.included=raw.adInclusive?read(raw,'included',issues):0n;
+  if(z.included!==null&&z.ad!==null&&z.included>z.ad)issues.push(['included','消耗中已含佣金不能大于公司投流消耗']);
+  z.pure=z.included===null||z.ad===null||z.included>z.ad?null:z.ad-z.included;
+  for(const k of ['platform','commission']){
+    z.estimated[k]=raw[k]===''&&raw[k+'UseRate']===true;
+    if(z.estimated[k]){
+      const rate=read(raw,k+'Rate',issues);
+      if(z.net!==null&&z.net<0n){issues.push([k,'净销售额为负，请核对期间并填写实际'+(k==='platform'?'平台费':'达人佣金')]);z[k]=null}
+      else z[k]=z.net===null||rate===null?null:divRound(z.net*rate,10000n);
+      if(k==='commission'&&z[k]!==null&&z.included!==null&&z[k]<z.included)z[k]=z.included;
+    }else z[k]=read(raw,k,issues);
+  }
+  if(!z.estimated.commission&&z.commission!==null&&z.included!==null&&z.commission<z.included)issues.push(['commission','实际达人佣金总额应含千川里已扣的佣金，请核对账单']);
+  z.goods=z.kept===null||z.buy===null?null:z.kept*z.buy;
+  z.fulfil=z.kept===null||z.ship===null?null:z.kept*z.ship;
+  z.returns=z.returned===null||z.returnCost===null?null:z.returned*z.returnCost;
+  z.total=issues.length?null:z.goods+z.fulfil+z.returns+z.damage+z.platform+z.commission+z.pure+z.extra;
+  z.profit=z.total===null?null:z.net-z.total;
+  return z;
+}
+function scopeIssues(raw){
+  const issues=[];
+  for(const id of ['shop','sku','channel'])if(typeof raw[id]!=='string'||!raw[id].trim()||raw[id].length>100)issues.push([id,'请填写'+specs[id].label+'（最多 100 字）']);
+  for(const id of ['start','end']){
+    const v=raw[id];const d=new Date(v+'T00:00:00Z');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)issues.push([id,'请填写有效的'+specs[id].label]);
+  }
+  if(raw.start&&raw.end&&raw.end<raw.start)issues.push(['end','统计结束日须在开始日当天或之后']);
+  return issues;
+}
+const cash=n=>n===null?'—':yuan(n);
+const feeLines=[['goods','留存鞋进货成本'],['fulfil','留存鞋履约成本'],['returns','发货退回成本'],['damage','退鞋报损'],['platform','平台费'],['commission','达人佣金（含千川内佣金）'],['pure','公司纯投流'],['extra','额外费用']];
+function report(z,summary=false){
+  const estimated=z.estimated.platform||z.estimated.commission;
+  const badge=summary?'含预估':'预估';
+  const margin=z.profit===null?'—':ratio(z.profit,z.net);
+  const each=z.profit===null||z.kept===0n?'—':yuan(divRound(z.profit,z.kept));
+  let html=hero((summary?'汇总总利润':'这批鞋的总利润')+(estimated?' · 含预估':''),cash(z.profit),'利润率　'+margin,z.profit!==null&&z.profit<0n);
+  html+='<div class="pair">'+metric('净销售额',cash(z.net))+metric('每双留存利润',each)+'</div>';
+  if(z.issues.length){
+    const missingQty=z.issues.some(i=>i[0]==='unshipped'||i[0]==='returned');
+    html+='<div class="detail">'+issuesText(z.issues)+(missingQty?'<p class="hint">退款双数缺数据。请查售后明细，无法用退款金额推算双数。</p>':'')+'</div>';
+  }
+  html+='<div class="card detail"><h3>收支明细</h3>'+row('支付金额',cash(z.paid))+row('退款金额',cash(z.refund))+row('净销售额',cash(z.net))+'<div class="line"></div>';
+  for(const [id,title] of feeLines)html+=row(title,cash(z[id]),z.estimated[id]?badge:'');
+  html+=row('费用合计',cash(z.total),estimated?badge:'');
+  const qty=n=>n===null?'—':formatted(n,0)+' 双';
+  html+='<details class="detail" '+(!summary?'open':'')+'><summary>核对双数与投流拆分</summary>'+row('最终留存',qty(z.kept))+row('未发货退款 · 成本为零',qty(z.unshipped))+row('发货后退回',qty(z.returned))+row('公司填报消耗',cash(z.ad))+row('其中已含佣金',cash(z.included))+row('计入费用的纯投流',cash(z.pure))+'<p class="hint">纯投流 = 填报消耗 − 已含佣金。已含佣金归入达人佣金总额，只扣一次。报损、补贴分别单列。</p></details>';
+  if(estimated)html+='<p class="hint">预估费用按净销售额 × 对应费率计算到分。达人佣金预估至少覆盖已知的千川内佣金。</p>';
+  return html+'</div>';
+}
+function renderReview(){
+  for(const id of ['platform','commission'])$(id+'RateBox').hidden=!$(id+'UseRate').checked;
+  $('embeddedFields').hidden=!$('adInclusive').checked;
+  const z=calcReview(reviewData());markIssues(reviewIds,z.issues);$('reviewResult').innerHTML=report(z);
+  $('saveHeading').textContent=editing?'编辑已保存的记录':'保存这笔复盘';
+  $('saveRecord').textContent=editing?'保存修改':'保存记录';
+}
+const dbKey='shoe-profit.records.v1',draftKey='shoe-profit.draft.v1',priceKey='shoe-profit.price.v1';
+let records=[],editing=null,original=null,draftDirty=false,storeOK=true;
+function cleanData(raw){
+  if(!raw||typeof raw!=='object')throw Error('记录格式无效');
+  const safe={};
+  for(const k of reviewIds){if(typeof raw[k]!=='string')throw Error('记录字段缺失');safe[k]=raw[k].trim()}
+  for(const k of flags){if(typeof raw[k]!=='boolean')throw Error('记录选项缺失');safe[k]=raw[k]}
+  if(scopeIssues(safe).length||calcReview(safe).issues.length)throw Error('记录含不完整或无效的复盘数据');
+  return safe;
+}
+const scopeKey=raw=>JSON.stringify(['shop','sku','channel','start','end'].map(k=>raw[k]));
+function decodeRecords(content){
+  const doc=JSON.parse(content);if(doc?.version!==1||!Array.isArray(doc.records))throw Error('备份格式或版本不匹配');
+  const ids=new Set(),scopes=new Set();
+  return doc.records.map(r=>{
+    if(!r||typeof r.id!=='string'||!/^[\w-]{1,100}$/.test(r.id)||ids.has(r.id))throw Error('记录编号无效或重复');
+    ids.add(r.id);const data=cleanData(r.data),key=scopeKey(data);if(scopes.has(key))throw Error('存在重复统计范围');scopes.add(key);
+    return {id:r.id,data};
+  });
+}
+function loadRecords(){const s=localStorage.getItem(dbKey);return s===null?[]:decodeRecords(s)}
+function saveRecords(next){localStorage.setItem(dbKey,JSON.stringify({version:1,records:next}));records=next}
+function storageError(){storeOK=false;$('storageNotice').textContent='此浏览器的本地记录无法读写。仍可测算；请使用允许本地存储的普通浏览器窗口，并检查磁盘空间。'}
+function remember(key,data){if(storeOK)try{localStorage.setItem(key,JSON.stringify(data))}catch{storageError()}}
+function draft(){remember(draftKey,{data:reviewData(),editing,original,dirty:draftDirty})}
+function status(id,msg,error=false){const el=$(id);el.textContent=msg;el.classList.toggle('warn',error)}
+function resetDraft(){
+  editing=original=null;draftDirty=false;putReview({});renderReview();draft();
+}
+function loadDraft(){
+  try{const item=JSON.parse(localStorage.getItem(draftKey));if(item&&item.data){putReview(item.data);editing=item.editing||null;original=item.original||null;draftDirty=Boolean(item.dirty)}
+    const savedPrice=JSON.parse(localStorage.getItem(priceKey));if(savedPrice)for(const k of priceIds){if(typeof savedPrice[k]==='string')$(k).value=savedPrice[k]}
+  }catch{status('reviewStatus','草稿无法读取，请重新填写。',true)}
+}
+function commit(){
+  const raw=reviewData(),issues=[...scopeIssues(raw),...calcReview(raw).issues];
+  if(issues.length){status('reviewStatus','暂未保存。'+issues[0][1]+'。',true);$(issues[0][0]).focus();return}
+  if(!storeOK){status('reviewStatus','当前无法写入本地记录。',true);return}
+  try{
+    const latest=loadRecords(),at=latest.findIndex(r=>r.id===editing);
+    if(editing&&(at<0||JSON.stringify(latest[at].data)!==original)){status('reviewStatus','原记录已被其他操作更改。请在记录汇总中重新打开核对。',true);return}
+    if(latest.some(r=>r.id!==editing&&scopeKey(r.data)===scopeKey(raw))){status('reviewStatus','该店铺、款号、渠道和期间已有记录，请在汇总中编辑原记录。',true);return}
+    const id=editing||('r-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,11));
+    if(at<0)latest.push({id,data:raw});else latest[at]={id,data:raw};
+    saveRecords(latest);editing=id;original=JSON.stringify(raw);draftDirty=false;draft();renderReview();refreshLedger();
+    status('reviewStatus','已保存。可在「记录汇总」按渠道查看。');
+  }catch{storageError();status('reviewStatus','保存失败，请检查浏览器本地存储。',true)}
+}
+function editRecord(r){
+  if(draftDirty&&!confirm('当前复盘有尚未保存的修改，切换到选中的记录？'))return;
+  putReview(r.data);editing=r.id;original=JSON.stringify(r.data);draftDirty=false;draft();renderReview();
+  status('reviewStatus','正在编辑已保存的记录。');switchTab('review');window.scrollTo(0,0);
+}
+function deleteRecord(r){
+  if(!confirm('删除「'+r.data.shop+' / '+r.data.sku+' / '+r.data.channel+'」'+r.data.start+' 至 '+r.data.end+' 的记录？'))return;
+  try{if(!storeOK)throw Error();const latest=loadRecords(),match=latest.find(v=>v.id===r.id);if(match&&JSON.stringify(match.data)!==JSON.stringify(r.data)){records=latest;refreshLedger();status('ledgerStatus','这条记录已更新，请核对后再删除。',true);return}
+    saveRecords(latest.filter(v=>v.id!==r.id));if(editing===r.id)resetDraft();refreshLedger();status('ledgerStatus','记录已删除。');
+  }catch{storageError();status('ledgerStatus','删除失败。',true)}
+}
+function filterField(id,label,hint,type='select'){
+  const wrap=document.createElement('label');wrap.className='field';
+  wrap.innerHTML='<b>'+label+'</b><span class="box">'+(type==='select'?'<select id="'+id+'"></select>':'<input type="date" id="'+id+'">')+'</span><span class="hint">'+hint+'</span>';
+  $('filters').append(wrap);$(id).onchange=renderLedger;
+}
+filterField('pickShop','店铺','选要查看的店铺，来源为已保存记录。');
+filterField('pickSku','款号','选某款鞋，或查看全部款号。');
+filterField('pickChannel','只看渠道','从已记录的渠道中选择。');
+filterField('skipChannel','排除渠道','从当前汇总中去掉一个渠道。');
+filterField('fromDate','期间起点','可留空。仅计入完整落在本区间的记录。','date');
+filterField('toDate','期间终点','可留空。跨界记录不会自动拆分。','date');
+function refreshLedger(){
+  for(const [id,k,all] of [['pickShop','shop','全部店铺'],['pickSku','sku','全部款号'],['pickChannel','channel','全部渠道'],['skipChannel','channel','不排除']]){
+    const values=[...new Set(records.map(r=>r.data[k]))].sort((a,b)=>a.localeCompare(b,'zh-CN')),select=$(id),current=select.value;
+    select.replaceChildren(new Option(all,''),...values.map(v=>new Option(v,v)));if(values.includes(current))select.value=current;
+    const options=k==='channel'?[...new Set(['达人直播','其他达人短视频','自营',...values])]:values;
+    $({shop:'shops',sku:'skus',channel:'channels'}[k]).replaceChildren(...options.map(v=>new Option(v,v)));
+  }
+  renderLedger();
+}
+const sumKeys=['paid','refund','kept','unshipped','returned','net','goods','fulfil','returns','damage','platform','commission','pure','extra','total','profit','ad','included'];
+function renderLedger(){
+  const from=$('fromDate').value,to=$('toDate').value;
+  const items=records.filter(({data:d})=>(!$('pickShop').value||d.shop===$('pickShop').value)&&(!$('pickSku').value||d.sku===$('pickSku').value)&&(!$('pickChannel').value||d.channel===$('pickChannel').value)&&d.channel!==$('skipChannel').value&&(!from||d.start>=from)&&(!to||d.end<=to)).sort((a,b)=>b.data.end.localeCompare(a.data.end));
+  $('recordCount').textContent=items.length+' 条';const list=$('records');list.replaceChildren();
+  if(!items.length){const p=document.createElement('p');p.className='empty';p.textContent=from&&to&&to<from?'期间终点须在起点当天或之后。':records.length?'当前条件下没有记录。':'还没有记录。在「实际复盘」填好一批鞋的数据后，点击保存。';list.append(p);$('ledgerResult').innerHTML=hero('汇总总利润','—','暂无符合条件的记录');return}
+  const sum=Object.fromEntries(sumKeys.map(k=>[k,0n]));sum.estimated={platform:false,commission:false};sum.issues=[];
+  for(const r of items){
+    const z=calcReview(r.data);for(const k of sumKeys)sum[k]+=z[k];for(const k of ['platform','commission'])sum.estimated[k]||=z.estimated[k];
+    const box=document.createElement('div');box.className='record';const d=r.data;
+    box.innerHTML='<div class="record-head"><b>'+escapeHtml(d.shop)+' · '+escapeHtml(d.sku)+'</b><strong class="'+(z.profit<0n?'negative':'')+'">'+yuan(z.profit)+'</strong></div><p>'+escapeHtml(d.channel)+(z.estimated.commission||z.estimated.platform?'<small class="badge">含预估</small>':'')+'</p><p class="hint">'+escapeHtml(d.start)+' 至 '+escapeHtml(d.end)+' · 留存 '+formatted(z.kept,0)+' 双</p>';
+    const buttons=document.createElement('div');buttons.className='actions';
+    for(const [label,handler] of [['查看 / 编辑',editRecord],['删除',deleteRecord]]){const b=document.createElement('button');b.className='small';b.textContent=label;b.onclick=()=>handler(r);buttons.append(b)}
+    box.append(buttons);list.append(box);
+  }
+  $('ledgerResult').innerHTML=report(sum,true)+'<p class="key">汇总利润率 = 总利润 ÷ 总净销售额。每双留存利润 = 总利润 ÷ 总留存双数。</p>';
+}
+function switchTab(tab){
+  for(const id of ['price','review','ledger'])$(id).hidden=id!==tab;
+  document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===tab)));
+  if(tab==='ledger'){if(storeOK)try{records=loadRecords()}catch{storageError()}refreshLedger()}
+}
+for(const b of document.querySelectorAll('[data-tab]'))b.onclick=()=>switchTab(b.dataset.tab);
+$('price').addEventListener('input',e=>{if(priceIds.includes(e.target.id)){renderPrice();remember(priceKey,snapshot(priceIds))}});
+$('sample').onchange=()=>{const val=$('sample').value;if(!val)return;for(const k of priceIds)$(k).value=specs[k].initial;const demo=val==='canvas'?['80','32','6','3']:['120','46','9','5'];['pricePaid','priceBuy','priceShip','priceAd'].forEach((id,i)=>$(id).value=demo[i]);$('sample').value='';renderPrice();remember(priceKey,snapshot(priceIds))};
+$('review').addEventListener('input',e=>{if(!reviewIds.includes(e.target.id)&&!flags.includes(e.target.id))return;draftDirty=true;status('reviewStatus','');renderReview();draft()});
+$('saveRecord').onclick=commit;
+$('newRecord').onclick=()=>{if(draftDirty&&!confirm('当前复盘有尚未保存的修改，开始一条空白记录？'))return;resetDraft();status('reviewStatus','已开始新记录。');$('shop').focus()};
+$('backup').onclick=()=>{
+  try{if(storeOK)records=loadRecords();if(!records.length){status('ledgerStatus','目前没有可备份的记录。');return}
+    const blob=new Blob([JSON.stringify({version:1,records},null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='鞋子利润复盘备份.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);status('ledgerStatus','已导出全部已保存记录，包含当前筛选外的记录。');
+  }catch{status('ledgerStatus','无法导出记录。',true)}
+};
+$('restore').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{
+    if(!storeOK)throw Error('当前浏览器无法保存记录');
+    const incoming=decodeRecords(await file.text()),latest=loadRecords(),ids=new Map(latest.map(r=>[r.id,r])),scopes=new Map(latest.map(r=>[scopeKey(r.data),r]));
+    let added=0,skipped=0;
+    for(const r of incoming){const byId=ids.get(r.id),byScope=scopes.get(scopeKey(r.data));if(byId||byScope){if((!byId||JSON.stringify(byId.data)===JSON.stringify(r.data))&&(!byScope||JSON.stringify(byScope.data)===JSON.stringify(r.data))){skipped++;continue}throw Error('备份与现有记录冲突，尚未导入，请先核对原记录')}
+      latest.push(r);ids.set(r.id,r);scopes.set(scopeKey(r.data),r);added++}
+    saveRecords(latest);refreshLedger();status('ledgerStatus','导入 '+added+' 条，跳过相同记录 '+skipped+' 条。');
+  }catch(err){status('ledgerStatus','导入失败。'+(err instanceof SyntaxError?'请选择本工具导出的 JSON 备份。':err.message),true)}finally{e.target.value=''}
+};
+window.addEventListener('storage',e=>{if((e.key===dbKey||e.key===null)&&storeOK)try{records=loadRecords();refreshLedger()}catch{storageError()}});
+try{records=loadRecords();loadDraft()}catch{storageError()}
+renderPrice();renderReview();refreshLedger();
+</script></body></html>
