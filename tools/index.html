@@ -54,6 +54,7 @@ button { font: inherit; }
 .item strong { display: block; color: var(--ink); letter-spacing: .01em; font-size: 1.04rem; }
 .item span { color: var(--muted); font-size: .84rem; }
 .item.available { border: 1px solid #403653; background: #1d1728; }
+.item.available + .item.available { margin-top: .55rem; }
 .item.available:hover { border-color: #8b77b9; background: #272036; }
 .item.available > span { color: var(--accent); white-space: nowrap; }
 .item.pending { border-bottom: 1px solid var(--line); border-radius: 0; }
@@ -117,6 +118,7 @@ main { padding-bottom: 2rem; }
             <h2 id="douyin-title">抖店助理</h2>
             <div class="nav-content">
               <a class="item available" href="../calculator/" data-local="../calculator/index.html"><div><strong>鞋子利润计算器</strong><span>测算上新利润，核对成交收益</span></div><span>打开工具</span></a>
+              <a class="item available" href="http://127.0.0.1:18261/" target="_blank" rel="noopener" referrerpolicy="origin" title="若无法连接，请先双击工作机桌面的「鞋视频工坊」"><div><strong>鞋视频工坊</strong><span>制作鞋款短视频 · 仅限工作机</span></div><span>打开工坊</span></a>
             </div>
           </section>
           <section id="xianyu" aria-labelledby="xianyu-title">
